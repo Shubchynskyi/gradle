@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   signing-tests:
-    if: github.repository == 'Shubchynskyi/gradle'
+    if: github.repository == 'Shubchynskyi/gradle' && github.ref_name == 'ci/signing-40482-linux'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
