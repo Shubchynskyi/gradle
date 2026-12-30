@@ -1,32 +1,72 @@
-name: "Check markdown links"
-
+name: Gradle signing deprecation
+run-name: "Gradle #40482 signing tests / e2f428c7"
 on:
-  push:
-    branches:
-      - master
-  pull_request:
   workflow_dispatch:
-
-permissions: {}
-
+permissions:
+  contents: read
 jobs:
-  check-links:
-    permissions:
-      contents: read
+  signing-tests:
+    if: github.repository == 'Shubchynskyi/gradle'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SOURCE_SHA: e2f428c7b56e2c9749a2c61f7d4261c259757c9a
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Check links
-        uses: lycheeverse/lychee-action@v2.9.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          # excluded:
-          # - notes.md and notes-templates.md - because they are a part of user guide
-          # - Kotlin's Module.md - because it's a part of the Kotlin DSL docs
-          args: >
-            --no-progress --offline '**/*.md' --include-fragments
-            --exclude-path 'platforms/documentation/docs/src/docs/release/notes.md'
-            --exclude-path 'platforms/documentation/docs/src/docs/release/notes-template.md'
-            --exclude-path 'platforms/documentation/docs/src/docs/kotlin/Module.md'
-          fail: true
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Confirm the source commit
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+          test "$(cat version.txt)" = '9.10.0'
+          echo "Testing $SOURCE_SHA"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            11
+            17
+            21
+            25
+      - name: Run the selected signing tests
+        run: |
+          jdks="$JAVA_HOME_8_X64,$JAVA_HOME_11_X64,$JAVA_HOME_17_X64,$JAVA_HOME_21_X64,$JAVA_HOME_25_X64"
+          java -version
+          env "ORG_GRADLE_PROJECT_org.gradle.java.installations.paths=$jdks" ./gradlew \
+            :signing:test --tests org.gradle.plugins.signing.ConventionSmokeSpec \
+            :signing:embeddedIntegTest \
+            --tests org.gradle.plugins.signing.SigningProjectDeprecationIntegrationTest \
+            --tests org.gradle.plugins.signing.SigningClosureBlockIntegrationSpec \
+            --no-scan --no-build-cache --console=plain --max-workers=3 --no-parallel \
+            "-Porg.gradle.java.installations.paths=$jdks"
+      - name: Confirm the test results
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          root = Path("platforms/software/signing/build/test-results")
+          suites = {
+              "test": {"ConventionSmokeSpec": 10},
+              "embeddedIntegTest": {
+                  "SigningProjectDeprecationIntegrationTest": 2,
+                  "SigningClosureBlockIntegrationSpec": 4,
+              },
+          }
+          total = 0
+          for task, expected in suites.items():
+              for name, count in expected.items():
+                  suite = ET.parse(root / task / f"TEST-org.gradle.plugins.signing.{name}.xml").getroot()
+                  assert int(suite.get("tests")) == count, suite.attrib
+                  assert all(int(suite.get(key, 0)) == 0 for key in ("failures", "errors", "skipped")), suite.attrib
+                  total += count
+                  print(f"{name}: {count} passed")
+          summary = f"Source {os.environ['SOURCE_SHA']}: {total} tests passed"
+          print(summary)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              print(summary, file=out)
+          PY
