@@ -82,6 +82,7 @@ class SigningClosureBlockIntegrationSpec extends SigningIntegrationSpec {
         buildFile << """
             ${keyInfo.addAsPropertiesScript("project.ext", "custom")}
 
+            def owningProject = project
             signing {
                 signatories = new ${PgpSignatoryProvider.name}()
                 ${configuration}
@@ -100,7 +101,7 @@ class SigningClosureBlockIntegrationSpec extends SigningIntegrationSpec {
 
         where:
         description       | configuration
-        "an action"       | 'signatories.configure(signing, { provider -> provider.createSignatory(project, "custom", true) } as Action)'
+        "an action"       | 'signatories.configure(signing, { provider -> provider.createSignatory(owningProject, "custom", true) } as Action)'
         "a closure"       | 'signatories.configure(signing) { custom() }'
     }
 }

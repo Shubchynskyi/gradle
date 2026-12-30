@@ -118,8 +118,15 @@ public abstract class SigningExtension {
      * Returns the project.
      *
      * @since 1.0
+     * @deprecated Use the owning project directly instead. This method will be removed in Gradle 10.
      */
+    @Deprecated
     public final Project getProject() {
+        DeprecationLogger.deprecateProperty(SigningExtension.class, "project")
+            .withAdvice("Use the owning project directly instead.")
+            .willBeRemovedInGradle10()
+            .withUpgradeGuideSection(9, "deprecated_signing_extension_project")
+            .nagUser();
         return project;
     }
 

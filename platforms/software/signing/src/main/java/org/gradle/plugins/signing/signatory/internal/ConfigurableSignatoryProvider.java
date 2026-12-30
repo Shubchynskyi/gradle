@@ -17,6 +17,7 @@ package org.gradle.plugins.signing.signatory.internal;
 
 import groovy.lang.Closure;
 import org.gradle.api.Project;
+import org.gradle.internal.deprecation.DeprecationLogger;
 import org.gradle.plugins.signing.SigningExtension;
 import org.gradle.plugins.signing.signatory.Signatory;
 import org.gradle.plugins.signing.signatory.SignatoryProvider;
@@ -31,7 +32,9 @@ public interface ConfigurableSignatoryProvider<T extends Signatory> extends Base
         ConfigureUtil.configure(closure, new Object() {
             @SuppressWarnings("unused") // invoked by Groovy
             public void methodMissing(String name, Object args) {
-                createSignatoryFor(settings.getProject(), name, asType(args, Object[].class));
+                @SuppressWarnings("deprecation")
+                Project project = DeprecationLogger.whileDisabled(settings::getProject);
+                createSignatoryFor(project, name, asType(args, Object[].class));
             }
         });
     }

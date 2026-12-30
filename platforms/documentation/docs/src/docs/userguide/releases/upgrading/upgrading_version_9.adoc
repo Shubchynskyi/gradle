@@ -587,6 +587,13 @@ fileSystem {
 ======
 =====
 
+[[deprecated_signing_extension_project]]
+==== Deprecation of `SigningExtension.project`
+
+The `SigningExtension.project` property and its `getProject()` method are deprecated and will be removed in Gradle 10.
+Use the owning `Project` directly, for example the project in your build script or the project passed to your plugin's `apply` method.
+If a Groovy `signing { ... }` block needs the project, capture it in a variable before entering the block.
+
 [[changes_9.9.0]]
 == Upgrading from 9.8.0 and earlier
 

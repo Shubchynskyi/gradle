@@ -46,7 +46,6 @@ class ConventionSmokeSpec extends SigningProjectSpec {
         expect:
         signing != null
         signing instanceof SigningExtension
-        signing.project == project
     }
 
     def "default signatory with no properties"() {
