@@ -368,6 +368,18 @@ If your build passes a closure that might be `null`, only call the method when t
 
 === Deprecations
 
+[[deprecated_signing_extension_project]]
+==== Deprecation of `SigningExtension.project`
+
+The `SigningExtension.project` property and its `getProject()` method are deprecated and will be removed in Gradle 10.
+Use the owning `Project` directly, for example the project in your build script or the project passed to your plugin's `apply` method.
+In both Groovy and Kotlin build scripts, an unqualified `project` inside `signing { ... }` resolves to the deprecated property.
+Omit the `project.` prefix where possible, for example by calling `findProperty("signingKey")` directly.
+If you need the project itself, capture it immediately before the `signing { ... }` block in the same project scope, for example inside `subprojects { ... }`.
+
+If your custom `SignatoryProvider` needs the project in `configure`, pass it to the provider's constructor.
+In `getDefaultSignatory(Project)`, use the supplied project parameter.
+
 [[module_identity_for_root_component_9_10]]
 ==== Deprecation of resolving more dependencies to the current project by its module coordinates
 
@@ -586,13 +598,6 @@ fileSystem {
 ----
 ======
 =====
-
-[[deprecated_signing_extension_project]]
-==== Deprecation of `SigningExtension.project`
-
-The `SigningExtension.project` property and its `getProject()` method are deprecated and will be removed in Gradle 10.
-Use the owning `Project` directly, for example the project in your build script or the project passed to your plugin's `apply` method.
-If a Groovy `signing { ... }` block needs the project, capture it in a variable before entering the block.
 
 [[changes_9.9.0]]
 == Upgrading from 9.8.0 and earlier

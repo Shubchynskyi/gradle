@@ -22,8 +22,9 @@ class InMemoryPgpSignatoryProviderIntegrationSpec extends SigningIntegrationSpec
     def "signs with default signatory"() {
         given:
         buildFile << """
+            def owningProject = project
             signing {
-                useInMemoryPgpKeys(project.property('secretKey'), project.property('password'))
+                useInMemoryPgpKeys(owningProject.property('secretKey'), owningProject.property('password'))
                 sign(jar)
             }
         """
@@ -43,10 +44,11 @@ class InMemoryPgpSignatoryProviderIntegrationSpec extends SigningIntegrationSpec
     def "signs with custom signatory"() {
         given:
         buildFile << """
+            def owningProject = project
             signing {
                 useInMemoryPgpKeys('foo', 'bar')
                 signatories {
-                    custom(project.property('secretKey'), project.property('password'))
+                    custom(owningProject.property('secretKey'), owningProject.property('password'))
                 }
                 sign(jar)*.signatory = signatories.custom
             }
@@ -67,8 +69,9 @@ class InMemoryPgpSignatoryProviderIntegrationSpec extends SigningIntegrationSpec
     def "supports keys without passwords"() {
         given:
         buildFile << """
+            def owningProject = project
             signing {
-                useInMemoryPgpKeys(project.property('secretKey'), '')
+                useInMemoryPgpKeys(owningProject.property('secretKey'), '')
                 sign(jar)
             }
         """
@@ -88,8 +91,9 @@ class InMemoryPgpSignatoryProviderIntegrationSpec extends SigningIntegrationSpec
     def "supports signing subkeys"() {
         given:
         buildFile << """
+            def owningProject = project
             signing {
-                useInMemoryPgpKeys(project.property('keyId'), project.property('secretKey'), project.property('password'))
+                useInMemoryPgpKeys(owningProject.property('keyId'), owningProject.property('secretKey'), owningProject.property('password'))
                 sign(jar)
             }
         """

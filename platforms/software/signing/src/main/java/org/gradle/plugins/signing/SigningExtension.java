@@ -118,7 +118,8 @@ public abstract class SigningExtension {
      * Returns the project.
      *
      * @since 1.0
-     * @deprecated Use the owning project directly instead. This method will be removed in Gradle 10.
+     * @deprecated Use the owning {@link Project} directly. If a custom {@link SignatoryProvider} needs it
+     *     during configuration, pass it to the provider's constructor. This method will be removed in Gradle 10.
      */
     @Deprecated
     public final Project getProject() {

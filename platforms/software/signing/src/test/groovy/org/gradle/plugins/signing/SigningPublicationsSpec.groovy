@@ -38,7 +38,7 @@ class SigningPublicationsSpec extends SigningProjectSpec {
         given:
         def signTasks = []
         signing {
-            signTasks = sign project.publishing.publications
+            signTasks = sign this.project.publishing.publications
         }
 
         when:
@@ -60,7 +60,7 @@ class SigningPublicationsSpec extends SigningProjectSpec {
         given:
         def signTasks = []
         signing {
-            signTasks = sign project.publishing.publications
+            signTasks = sign this.project.publishing.publications
         }
 
         when:
@@ -76,7 +76,7 @@ class SigningPublicationsSpec extends SigningProjectSpec {
     def "sign task has description"() {
         when:
         signing {
-            sign project.publishing.publications
+            sign this.project.publishing.publications
         }
 
         then:

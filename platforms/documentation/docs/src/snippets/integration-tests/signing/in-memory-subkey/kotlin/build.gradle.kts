@@ -9,9 +9,9 @@ tasks.register<Zip>("stuffZip") {
 
 // tag::signing[]
 signing {
-    val signingKeyId = project.findProperty("signingKeyId") as String?
-    val signingKey = project.findProperty("signingKey") as String?
-    val signingPassword = project.findProperty("signingPassword") as String?
+    val signingKeyId = findProperty("signingKeyId") as String?
+    val signingKey = findProperty("signingKey") as String?
+    val signingPassword = findProperty("signingPassword") as String?
     useInMemoryPgpKeys(signingKeyId, signingKey, signingPassword)
     sign(tasks["stuffZip"])
 }

@@ -79,7 +79,7 @@ class SigningConfigurationsSpec extends SigningProjectSpec {
     def "sign task has description"() {
         when:
         signing {
-            sign project.configurations.produced
+            sign configurations.produced
         }
 
         then:

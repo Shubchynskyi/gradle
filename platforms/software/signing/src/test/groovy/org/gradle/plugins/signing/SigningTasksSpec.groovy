@@ -29,7 +29,7 @@ class SigningTasksSpec extends SigningProjectSpec {
         when:
         signing {
             sign jar
-            sign project.sourcesJar, project.javadocJar
+            sign this.project.sourcesJar, this.project.javadocJar
         }
 
         then:
@@ -120,7 +120,7 @@ class SigningTasksSpec extends SigningProjectSpec {
 
         when:
         signing {
-            sign jar, project.sourcesJar
+            sign jar, this.project.sourcesJar
         }
 
         then:
