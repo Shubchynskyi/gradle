@@ -1,5 +1,5 @@
 name: Gradle signing deprecation
-run-name: "Gradle #40482 signing tests / e2f428c7"
+run-name: "Gradle #40482 signing tests / b67f84dd"
 on:
   workflow_dispatch:
 permissions:
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      SOURCE_SHA: e2f428c7b56e2c9749a2c61f7d4261c259757c9a
+      SOURCE_SHA: b67f84ddb38c18cb35d8d06958ab1794c11d4f84
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -37,7 +37,11 @@ jobs:
           java -version
           env "ORG_GRADLE_PROJECT_org.gradle.java.installations.paths=$jdks" ./gradlew \
             :signing:test --tests org.gradle.plugins.signing.ConventionSmokeSpec \
+            --tests org.gradle.plugins.signing.SigningConfigurationsSpec \
+            --tests org.gradle.plugins.signing.SigningPublicationsSpec \
+            --tests org.gradle.plugins.signing.SigningTasksSpec \
             :signing:embeddedIntegTest \
+            --tests org.gradle.plugins.signing.InMemoryPgpSignatoryProviderIntegrationSpec \
             --tests org.gradle.plugins.signing.SigningProjectDeprecationIntegrationTest \
             --tests org.gradle.plugins.signing.SigningClosureBlockIntegrationSpec \
             --no-scan --no-build-cache --console=plain --max-workers=3 --no-parallel \
@@ -51,9 +55,15 @@ jobs:
 
           root = Path("platforms/software/signing/build/test-results")
           suites = {
-              "test": {"ConventionSmokeSpec": 10},
+              "test": {
+                  "ConventionSmokeSpec": 10,
+                  "SigningConfigurationsSpec": 4,
+                  "SigningPublicationsSpec": 3,
+                  "SigningTasksSpec": 6,
+              },
               "embeddedIntegTest": {
-                  "SigningProjectDeprecationIntegrationTest": 2,
+                  "SigningProjectDeprecationIntegrationTest": 4,
+                  "InMemoryPgpSignatoryProviderIntegrationSpec": 4,
                   "SigningClosureBlockIntegrationSpec": 4,
               },
           }
